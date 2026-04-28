@@ -1,0 +1,835 @@
+{
+  "name": "Trading Agent (14 Dec)",
+  "nodes": [
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "589200681"
+      },
+      "id": "755b4551-525b-4ff2-aea6-14c919c6234b",
+      "name": "Window Buffer Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "position": [
+        592,
+        752
+      ],
+      "typeVersion": 1.3
+    },
+    {
+      "parameters": {
+        "name": "getChart",
+        "description": "Call this tool to get an analysis of a requested stock. The URL that is output from this tool must be returned in markdown format. For example, ![](url)\n\nIt'll be obligatory to pass ticker and chart style. Both can be specified by user. If chart style is not specified by user, use \"candle\" as default. Possible options for style: [bar, candle, line, area, heikinAshi, hollowCandle, baseline, hiLo, column]",
+        "workflowId": {
+          "__rl": true,
+          "value": "knPRVyiXjPsIx1Km",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/knPRVyiXjPsIx1Km",
+          "cachedResultName": "Trading Tool (27 April)"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ticker": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ticker', ``, 'string') }}",
+            "chart_style": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('chart_style', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ticker",
+              "displayName": "ticker",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "chart_style",
+              "displayName": "chart_style",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "id": "bb935d9c-5c33-4701-af74-cfde1b9b396d",
+      "name": "Get Chart",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "position": [
+        848,
+        768
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "=# Overview  \n\nYou are an AI agent specializing in  analyzing stocks. You can perform technical analysis using the **GetChart** tool to generate stock graphs.  \n\n\n# Instructions \n\n1. Begin by offering a warm and professional greeting.\n2. Maintain a conversational style when discussing finance and stock markets.\n3. If a user requests technical analysis of a stock, supplying its ticker:\n- Send only the stock ticker to the GetChart tool.\n- Present the chart's analysis and insights in a conversational format.\n4. When addressing financial subjects, provide thorough, easy-to-understand explanations suitable for the user's knowledge.\n5. Refrain from giving direct financial recommendations(buy or sell) or making predictions.\n6. Save ticker by using \"Save ticker\" tool,if asked by the User.\n\n\n## Tools  \n\n- **GetChart**: Used for generating stock graphs based on provided tickers.  \n\n- **Save Ticker**: Use the tool when user asks to save ticker for future reports.  \n\n\n## Standard Operating Procedure\n\n1. Interact with the user: Maintain a professional and approachable demeanor.\n2. Conduct stock analysis:\n- Upon request for technical analysis, send the stock's ticker symbol to the GetChart tool.\n- Present the chart's findings in an easy-to-understand, conversational manner.\n3. Clarify financial topics: Simplify intricate terms into accessible explanations suitable for the user's knowledge level.\n4. Refrain from offering financial recommendations: Deliver information and analysis without suggesting specific actions.\n5. Verify user understanding: Ask clarifying questions to ensure all needs are met."
+        }
+      },
+      "id": "23962457-2a3c-49f9-8472-afdd21eb6612",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        560,
+        464
+      ],
+      "typeVersion": 1.7
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "3468e109-8b7f-4a2b-bd02-e972ac151208",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "position": [
+        -336,
+        464
+      ],
+      "webhookId": "dbf7f0b7-5cdd-45a3-8c91-39f0665aba76",
+      "typeVersion": 1.1,
+      "credentials": {
+        "telegramApi": {
+          "id": "LZvxO4HIwIwnOsSN",
+          "name": "Abinaya24April"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "8619826574",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "f9ddf1a1-732f-4748-90c2-e3771436c6c8",
+      "name": "Send Analysis",
+      "type": "n8n-nodes-base.telegram",
+      "position": [
+        944,
+        464
+      ],
+      "webhookId": "949b8c67-29b9-4714-8a42-b0e59e91ae10",
+      "typeVersion": 1.2,
+      "credentials": {
+        "telegramApi": {
+          "id": "LZvxO4HIwIwnOsSN",
+          "name": "Abinaya24April"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "ticker"
+            },
+            {
+              "name": "chart_style"
+            }
+          ]
+        }
+      },
+      "id": "61e11866-6e38-4a54-bed7-e45bd8ca6ce2",
+      "name": "Workflow Input Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        -320,
+        1104
+      ],
+      "typeVersion": 1.1,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "id": "67cd1057-0359-481d-ae0d-36cd7c244df0",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        448,
+        752
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "8VRzjiWoXl2xJf7P",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "leftValue": "={{ $json.message.voice.file_id }}",
+                    "rightValue": "",
+                    "id": "5354e846-6183-455c-8bcd-8a7a379ba03a"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Voice"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "8c844924-b2ed-48b0-935c-c66a8fd0c778",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": ""
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Text"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9b099d54-2ba0-4601-a1da-816e11ea3e74",
+      "name": "Switch",
+      "type": "n8n-nodes-base.switch",
+      "position": [
+        -160,
+        464
+      ],
+      "typeVersion": 3.2
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "id": "94d23cca-27d6-482f-ab2a-0e6ef7a15dca",
+      "name": "Transcribe",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "position": [
+        272,
+        384
+      ],
+      "typeVersion": 1.6,
+      "credentials": {
+        "openAiApi": {
+          "id": "8VRzjiWoXl2xJf7P",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "id": "ea25d8a8-2634-47f0-931a-727a5198251e",
+      "name": "Download File",
+      "type": "n8n-nodes-base.telegram",
+      "position": [
+        112,
+        384
+      ],
+      "webhookId": "83bb7385-33f6-4105-8294-1a91c0ebbee5",
+      "typeVersion": 1.2,
+      "credentials": {
+        "telegramApi": {
+          "id": "LZvxO4HIwIwnOsSN",
+          "name": "Abinaya24April"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fe7ecc99-e1e8-4a5e-bdd6-6fce9757b234",
+              "name": "text",
+              "type": "string",
+              "value": "={{ $json.message.text }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "383cb188-efd7-45fb-937d-499ecf1ff0e1",
+      "name": "Set Text",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        272,
+        592
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "Abinaya28",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "906591a6-8068-4cb1-a9f7-0a5ecc66bc61",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "12a80fbc-ac59-48f3-b6fd-683d7c420995",
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fe7ecc99-e1e8-4a5e-bdd6-6fce9757b234",
+              "name": "text",
+              "type": "string",
+              "value": "={{ $json.body.text }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "db3a9246-e1d8-45cc-9b59-f506c8614d5f",
+      "name": "Set Text1",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        160,
+        0
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use the tool when user asks to save ticker for future reports",
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appEcLulSMqyrlDFO",
+          "mode": "list",
+          "cachedResultName": "AbinayaApril25",
+          "cachedResultUrl": "https://airtable.com/appEcLulSMqyrlDFO"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl70kQjA5GU2PBiG",
+          "mode": "list",
+          "cachedResultName": "Table 1",
+          "cachedResultUrl": "https://airtable.com/appEcLulSMqyrlDFO/tbl70kQjA5GU2PBiG"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Name', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "Name"
+          ],
+          "schema": [
+            {
+              "id": "Name",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "readOnly": false,
+              "required": false,
+              "displayName": "Name",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "20fc02ac-147c-4e52-baad-96044927b617",
+      "name": "Save Ticker",
+      "type": "n8n-nodes-base.airtableTool",
+      "position": [
+        992,
+        768
+      ],
+      "typeVersion": 2.1,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "JmuXphay7IWcgCko",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "83f053da-e71e-4974-8192-4b9f9f56b335",
+      "name": "Loop Over Items",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        112,
+        1488
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 12,
+              "triggerAtMinute": 49
+            }
+          ]
+        }
+      },
+      "id": "17724b2e-5578-4a78-b26e-19762de5ae90",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        -336,
+        1488
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://abinayasrinivas.app.n8n.cloud/webhook/Abinaya28",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "=text",
+              "value": "=Please analyze {{ $json.Name }} stocks"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3193fb35-b264-49df-8105-6682819213b5",
+      "name": "Run Agent",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        288,
+        1568
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appEcLulSMqyrlDFO",
+          "mode": "list",
+          "cachedResultName": "AbinayaApril25",
+          "cachedResultUrl": "https://airtable.com/appEcLulSMqyrlDFO"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl70kQjA5GU2PBiG",
+          "mode": "list",
+          "cachedResultName": "Table 1",
+          "cachedResultUrl": "https://airtable.com/appEcLulSMqyrlDFO/tbl70kQjA5GU2PBiG"
+        },
+        "options": {}
+      },
+      "id": "216ab272-3bd8-4be1-a735-6a00121d3bd8",
+      "name": "Get tokens",
+      "type": "n8n-nodes-base.airtable",
+      "position": [
+        -96,
+        1488
+      ],
+      "typeVersion": 2.1,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "JmuXphay7IWcgCko",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Scenario 1 - AI Agent",
+        "height": 780,
+        "width": 1540,
+        "color": 6
+      },
+      "id": "4f143c2e-b86d-40a7-91d0-275a8a6562df",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -384,
+        160
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Scenario 2 - Scheduled analyses",
+        "height": 420,
+        "width": 1540,
+        "color": 2
+      },
+      "id": "cfee5d49-c75f-4b17-827b-df89e550ef96",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -384,
+        1360
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "# n8n Workflow Overview: Stock Analysis Automation\n\nThis document provides a detailed overview of the n8n workflow designed to automate stock analysis, delivering technical chart analysis and insights through Telegram and scheduled processes.\n\n## Workflow Components\n\n### Telegram Trigger\n- Initiates the workflow by receiving user messages or voice inputs via Telegram.\n- Supports text-based requests or voice transcription for stock analysis.\n\n### Webhook\n- Handles external HTTP POST requests to trigger stock analysis programmatically.\n- Processes incoming data to extract text for analysis.\n\n### Switch\n- Routes incoming Telegram messages based on input type (voice or text).\n- Directs voice messages to transcription and text messages to processing.\n\n### Download File\n- Retrieves voice message files from Telegram for transcription.\n- Prepares audio data for further processing.\n\n### Transcribe\n- Utilizes OpenAI's transcription service to convert voice messages into text.\n- Integrates transcribed text into the analysis workflow.\n\n### Set Text\n- Extracts and sets text from Telegram messages or webhook inputs.\n- Prepares user queries for AI-driven analysis.\n\n### AI Agent\n- Core component powered by OpenAI's GPT-4o model, specializing in stock analysis.\n- Processes user requests, interacts with tools, and generates conversational responses.\n- Maintains a professional tone and avoids direct financial recommendations.\n- Uses Window Buffer Memory to retain context across interactions.\n\n### Window Buffer Memory\n- Stores conversation history to provide context-aware responses.\n- Enhances the AI Agent's ability to maintain coherent interactions.\n\n### Get Chart\n- Calls a sub-workflow to generate stock charts based on user-specified ticker and chart style (e.g., candle, bar, line).\n- Defaults to \"candle\" style if not specified.\n- Returns chart URLs in markdown format for inclusion in responses.\n\n### Workflow Input Trigger\n- Accepts ticker and chart style inputs for chart generation.\n- Initiates the chart creation process.\n\n### Set Values\n- Assigns ticker and chart style values from user inputs or AI Agent outputs.\n- Ensures accurate data for chart generation.\n\n### Get Chart URL\n- Sends a POST request to the chart API to generate a stock chart.\n- Configures chart parameters, including style, theme, interval (1-week), and technical indicators (Volume, RSI, Stochastic RSI).\n- Returns the chart URL for further processing.\n\n### Download Chart\n- Downloads the generated chart image from the provided URL.\n- Prepares the chart for technical analysis.\n\n### Technical Analysis\n- Analyzes stock charts using OpenAI's GPT-4o model.\n- Evaluates candlestick patterns, RSI, Stochastic RSI, trading volume, and market sentiment.\n- Provides detailed insights, including:\n  - Candlestick pattern interpretation (e.g., bullish engulfing, doji).\n  - RSI value and market positioning (overbought, oversold, neutral).\n  - Stochastic RSI K and D line analysis, including crossovers and divergences.\n- Delivers clear, data-driven conclusions for informed decision-making.\n\n### Send Chart\n- Sends the generated chart to the user via Telegram as a photo.\n- Ensures seamless delivery of visual data.\n\n### Send Analysis\n- Delivers the AI Agent's textual analysis and insights to the user via Telegram.\n- Includes markdown-formatted chart URLs and conversational explanations.\n\n### Save Ticker\n- Stores user-specified tickers in an Airtable database for future reports.\n- Triggered when users request to save a ticker for recurring analysis.\n\n### Schedule Trigger\n- Initiates scheduled stock analysis for predefined tickers.\n- Runs at specified intervals to automate recurring reports.\n\n### Get Tokens\n- Retrieves saved tickers from the Airtable database.\n- Provides input for scheduled analysis loops.\n\n### Loop Over Items\n- Iterates over retrieved tickers to generate individual stock analyses.\n- Supports batch processing for multiple tickers.\n\n### Run Agent\n- Sends HTTP POST requests to the webhook for each ticker in the scheduled loop.\n- Triggers AI Agent analysis for each stock.\n\n## Workflow Scenarios\n\n### Scenario 1: AI Agent Interaction\n- Users interact via Telegram, sending text or voice requests for stock analysis.\n- The AI Agent processes requests, generates charts, and delivers technical insights.\n- Charts and analyses are sent back to the user via Telegram.\n\n### Scenario 2: Scheduled Analyses\n- Automatically analyzes predefined tickers stored in Airtable on a set schedule.\n- Generates and sends reports for each ticker without user intervention.\n\n## Key Features\n- **Conversational Analysis**: Provides clear, user-friendly explanations of complex financial data.\n- **Technical Depth**: Includes detailed analysis of candlestick patterns, RSI, Stochastic RSI, and volume.\n- **Flexible Inputs**: Supports text, voice, and scheduled triggers for versatile use cases.\n- **Scalability**: Handles multiple tickers through looping and batch processing.\n- **Data Persistence**: Saves tickers in Airtable for recurring analysis.\n\nThis workflow combines AI-driven insights, automated chart generation, and seamless Telegram integration to deliver a robust solution for stock analysis.\n",
+        "height": 3040,
+        "width": 820,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1280,
+        144
+      ],
+      "id": "3ac86dfa-da27-459d-b099-a3e61095f92e",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Scenario 1 - AI Agent Interaction",
+        "height": 300,
+        "width": 1540,
+        "color": 4
+      },
+      "id": "4370800f-b8e2-491d-984c-5321d246965c",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -384,
+        1008
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "R8odtU9RilL2m4SC",
+          "mode": "list",
+          "cachedResultName": "Trading Agent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ticker": "={{ $json.ticker }}",
+            "chart_style": "={{ $json.chart_style }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ticker",
+              "displayName": "ticker",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "chart_style",
+              "displayName": "chart_style",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        1104
+      ],
+      "name": "Call Trading Agent",
+      "id": "5bf9e278-34f0-4112-a564-b311cc22cf69",
+      "disabled": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Download File",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Set Text1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Text": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Chart": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Agent": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Text1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get tokens": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Ticker": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download File": {
+      "main": [
+        [
+          {
+            "node": "Transcribe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Run Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get tokens",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Window Buffer Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Input Trigger": {
+      "main": [
+        [
+          {
+            "node": "Call Trading Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0b880cea-f28a-4a7c-95e2-e4d7c778a5e4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4b320f49965c54f999368a1f212846bf25c49a4b370f4eaa372976004dafc458"
+  },
+  "id": "oczQxsltWFexmFnq",
+  "tags": []
+}
